@@ -9,10 +9,15 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - /home/berkson/MicroServives/volumes/postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   pgadmin:
-    image: dpage/pgadmin4:8
+    image: dpage/pgadmin4:9.13.0
     container_name: ms-pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@local.com
@@ -20,7 +25,5 @@ services:
     ports:
       - "5050:80"
     depends_on:
-      - postgres
-
-volumes:
-  pgdata:
+      postgres:
+        condition: service_healthy
